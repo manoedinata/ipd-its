@@ -1,0 +1,4 @@
+secretstorage
+cryptography
+playwright
+pyyaml
