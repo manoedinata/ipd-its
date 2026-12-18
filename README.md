@@ -79,8 +79,20 @@ Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ub
 | --- | --- |
 | `Sesi SIAKAD habis` | Buka halaman kuesioner di Chrome sampai tabelnya tampil, tunggu 30 detik, lalu ulangi. |
 | `Keyring terkunci` | Buka kunci keyring, lalu ulangi. |
-| `Pertanyaan di situs berbeda` | Isi kuesioner berubah. Sesuaikan `TANYA_MK` atau `TANYA_DOSEN` di `ipd.py`, hapus `nilai.yaml` yang lama, lalu jalankan `sync` lagi. |
+| `Pertanyaan di situs berbeda` | Isi kuesioner berubah. Sesuaikan `ipd_its/pertanyaan.py`, hapus `nilai.yaml` yang lama, lalu jalankan `sync` lagi. |
 | `situs masih menandai belum` | Cek statusnya di SIAKAD sebelum mencoba lagi. |
+
+## Struktur kode
+
+| File | Isi |
+| --- | --- |
+| `ipd.py` | Argumen baris perintah dan pengaturan `PROFIL` |
+| `ipd_its/aplikasi.py` | `Aplikasi`: perintah `list`, `sync`, dan `isi` |
+| `ipd_its/situs.py` | `Siakad`: membaca status dan mengirim form |
+| `ipd_its/berkas.py` | `FolderNilai`: membuat dan memvalidasi `nilai.yaml` |
+| `ipd_its/cookie.py` | `CookieChrome`: mengambil sesi dari Chrome |
+| `ipd_its/model.py` | `MataKuliah`, `Kuesioner`, dan galat `Gagal` |
+| `ipd_its/pertanyaan.py` | Teks pertanyaan kuesioner |
 
 ## Tes
 
