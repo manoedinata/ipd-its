@@ -5,6 +5,7 @@
   ./ipd.py sync                  create nilai.yaml files for unfilled ones
   ./ipd.py isi mk|dosen|semua    submit course / lecturer / all ratings (asks first)
        --matkul TEXT             only courses whose name contains TEXT
+       --profile NAME            Chrome profile to use, by display or folder name
 """
 import argparse
 import sys
@@ -17,8 +18,13 @@ from ipd_its.cookies import ChromeCookies
 from ipd_its.models import IpdError
 from ipd_its.site import Siakad
 
-PROFILE = "Default"  # folder name of the Chrome profile logged in to SIAKAD
-RATINGS_DIR = Path(__file__).resolve().parent / "matkul"
+DEFAULT_PROFILE = "Default"  # folder name of the Chrome profile used without --profile
+ROOT = Path(__file__).resolve().parent
+
+
+def ratings_dir(profile):
+    """Each profile has its own ratings, so one person's are never submitted for another."""
+    return ROOT / "matkul" if profile == DEFAULT_PROFILE else ROOT / "profiles" / profile / "matkul"
 
 
 def parse_args():
@@ -29,6 +35,7 @@ def parse_args():
         if name == "isi":
             s.add_argument("target", choices=["mk", "dosen", "semua"])
         s.add_argument("--matkul", default="", metavar="TEXT")
+        s.add_argument("--profile", default=DEFAULT_PROFILE, metavar="NAME")
     return ap.parse_args()
 
 
@@ -38,8 +45,9 @@ def main():
         browser = p.chromium.launch(channel="chrome", headless=True)
         try:
             ctx = browser.new_context()
-            ctx.add_cookies(ChromeCookies(PROFILE).load(Siakad.HOST))
-            app = App(Siakad(ctx.new_page()), RATINGS_DIR, args.matkul)
+            cookies = ChromeCookies(args.profile)
+            ctx.add_cookies(cookies.load(Siakad.HOST))
+            app = App(Siakad(ctx.new_page()), ratings_dir(cookies.profile), args.matkul)
             if args.command == "isi":
                 app.submit(args.target)
             elif args.command == "sync":

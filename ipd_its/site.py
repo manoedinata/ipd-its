@@ -39,6 +39,13 @@ class Siakad:
         """For example 2026-1. The course questionnaire page must be open."""
         return "-".join(self.page.locator(s).input_value() for s in ("#thnAjaran", "#semesterTerm"))
 
+    def account(self):
+        """The logged-in student, e.g. "5027000000, Budi Santoso"."""
+        match = re.search(r"User ID:\s*(\d+,[^\n]*?)\s*(?:Hak Akses|\n|$)", self.page.locator("body").inner_text())
+        if not match:
+            raise IpdError("The logged-in account could not be read from the page.")
+        return normalize(match[1])
+
     def refresh_status(self, course):
         """Read the status from the form itself, because the history table lags by up to 1 hour."""
         course.done = self._select(course)

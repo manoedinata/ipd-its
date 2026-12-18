@@ -1,11 +1,14 @@
 """Tests the whole flow against a fake site. Every request is intercepted; none reach ITS."""
+import json
 import tempfile
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import yaml
 from playwright.sync_api import sync_playwright
 
 from ipd_its.app import App
+from ipd_its.cookies import ChromeCookies
 from ipd_its.models import IpdError, Questionnaire
 from ipd_its.questions import COURSE_QUESTIONS, LECTURER_QUESTIONS
 from ipd_its.site import Siakad
@@ -47,7 +50,7 @@ def fake_site(route, req):
                     "[Kuesioner sudah dilakukan]" if nip in submitted else
                     f"<a href='ipd_kuesionerdosen.php?nip={nip}'>Isi Kuesioner</a>") + "</td></tr>"
                     for nip, names in LECTURERS.items()) + "</table>")
-    route.fulfill(content_type="text/html", body=f"""<form id="sipform" name="sipform" method="post">
+    route.fulfill(content_type="text/html", body=f"""<p>User ID: 5000, Tes Hak Akses: -</p><form id="sipform" name="sipform" method="post">
         <select name="semesterTerm" id="semesterTerm"><option value="1" selected></select>
         <select name="thnAjaran" id="thnAjaran"><option selected>2026</select><input type="hidden" name="act" id="act">
         <select name="mk_kuesioner" id="mk_kuesioner"><option><option value="V1">XX1 - Uji / Coba [A] -- B</select></form>
@@ -69,6 +72,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     page.route("**/*", fake_site)
     answer = "yes"
     app = App(Siakad(page), tmp, ask=lambda _: answer)
+    assert app.account == "5000, Tes"
     course = app.courses[0]
     course_file, budi_file, ani_file = (app.store.path(Questionnaire(course, n)) for n in (None, *course.lecturers))
     app.sync()
@@ -101,4 +105,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     except IpdError as e:
         assert "differ" in str(e)
     assert "222" not in submitted
+# profiles are found by folder or display name, and unknown names are refused
+with tempfile.TemporaryDirectory() as tmp:
+    ChromeCookies.ROOT = Path(tmp)
+    cache = {"Default": {"name": "Me"}, "Profile 5": {"name": "Budi"}}
+    (Path(tmp) / "Local State").write_text(json.dumps({"profile": {"info_cache": cache}}))
+    assert [ChromeCookies(n).profile for n in ("Default", "budi", "Profile 5")] == ["Default", "Profile 5", "Profile 5"]
+    try:
+        ChromeCookies("Ani")
+        raise SystemExit("should have failed")
+    except IpdError as e:
+        assert "Budi (Profile 5)" in str(e)
 print("ALL PASSED")

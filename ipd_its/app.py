@@ -11,6 +11,8 @@ class App:
         if not self.courses:
             raise IpdError("No matching course.")
         self.store = RatingStore(folder, site.period())
+        self.account = site.account()
+        print(f"Account: {self.account}\n")
 
     def list(self):
         def mark(done):
@@ -35,7 +37,7 @@ class App:
         print()
         for q, ratings, comment in queue:
             print(f"SUBMIT     {q.label}\n           ratings {' '.join(map(str, ratings))} | {comment}")
-        print(f"\n{len(queue)} questionnaire(s). They CANNOT be changed after submitting.")
+        print(f"\n{len(queue)} questionnaire(s) as {self.account}. They CANNOT be changed after submitting.")
         if self.ask("Type 'yes' to submit: ").strip().lower() != "yes":
             print("Cancelled, nothing was submitted.")
             return

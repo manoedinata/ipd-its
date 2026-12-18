@@ -24,7 +24,16 @@ Script memakai Chrome yang sudah ada, jadi `playwright install` tidak perlu.
 
 Login ke SIAKAD lewat Chrome seperti biasa sampai tabel di halaman kuesioner tampil. Script memakai sesi itu dan berjalan tanpa membuka jendela.
 
-Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ubah `PROFILE` di `ipd.py` (misalnya `"Profile 2"`). Nama foldernya ada di baris "Profile Path" pada `chrome://version`.
+### Profil Chrome
+
+Tanpa opsi apa pun, script memakai profil `Default`. Untuk profil lain, tambahkan `--profile` di perintah mana pun, dengan nama profil seperti yang tampil di Chrome atau nama foldernya:
+
+```bash
+./ipd.py list --profile "Budi"
+./ipd.py list --profile "Profile 5"
+```
+
+Folder nilai tiap profil terpisah, yaitu `matkul/` untuk profil `Default` dan `profiles/<folder-profil>/matkul/` untuk yang lain. Akun SIAKAD yang dipakai tampil di baris `Account`; cek dulu sebelum mengirim.
 
 ## Pemakaian
 
@@ -71,7 +80,7 @@ Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ub
 - **Kuesioner yang sudah dikirim tidak bisa diubah.** Coba satu mata kuliah dulu dengan `--matkul`.
 - **Jangan buka halaman kuesioner di Chrome saat `isi` berjalan.** Situs menyimpan mata kuliah yang dipilih di sesi yang sama, jadi nilai bisa masuk ke mata kuliah yang salah.
 - Script membaca cookie Chrome untuk `akademik.its.ac.id` saja. Nilainya hanya dikirim ke situs itu, dan tidak dicetak atau disimpan.
-- Folder `matkul/` masuk `.gitignore` supaya penilaianmu tidak ikut ter-commit.
+- Folder `matkul/` dan `profiles/` masuk `.gitignore` supaya penilaianmu tidak ikut ter-commit.
 
 ## Kalau gagal
 
@@ -86,7 +95,7 @@ Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ub
 
 | File | Isi |
 | --- | --- |
-| `ipd.py` | Argumen baris perintah dan pengaturan `PROFILE` |
+| `ipd.py` | Argumen baris perintah dan pemilihan folder nilai |
 | `ipd_its/app.py` | `App`: perintah `list`, `sync`, dan `isi` |
 | `ipd_its/site.py` | `Siakad`: membaca status dan mengirim form |
 | `ipd_its/ratings.py` | `RatingStore`: membuat dan memvalidasi `nilai.yaml` |

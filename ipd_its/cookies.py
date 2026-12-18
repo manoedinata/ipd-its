@@ -1,5 +1,6 @@
 """Takes the SIAKAD session from a Chrome profile that is already logged in."""
 import hashlib
+import json
 import sqlite3
 from pathlib import Path
 
@@ -15,7 +16,22 @@ class ChromeCookies:
     ROOT = Path.home() / ".config/google-chrome"
 
     def __init__(self, profile):
-        self.folder = self.ROOT / profile
+        self.profile = self._find(profile)  # folder name, which stays the same if renamed in Chrome
+        self.folder = self.ROOT / self.profile
+
+    def _find(self, name):
+        """Folder name of the profile whose folder or display name is `name`."""
+        try:
+            profiles = json.loads((self.ROOT / "Local State").read_text())["profile"]["info_cache"]
+        except (OSError, ValueError, KeyError) as e:
+            raise IpdError(f"Chrome's profile list could not be read: {e}") from None
+        if name in profiles:
+            return name
+        matches = [f for f, p in profiles.items() if p.get("name", "").casefold() == name.casefold()]
+        if len(matches) != 1:
+            available = ", ".join(f"{p.get('name')} ({f})" for f, p in profiles.items())
+            raise IpdError(f"{len(matches)} Chrome profiles are named '{name}'. Available: {available}")
+        return matches[0]
 
     def load(self, host):
         version, rows = self._read_db(host)
