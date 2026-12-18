@@ -123,10 +123,13 @@ class Siakad:
 
     @staticmethod
     def _match_name(plain, titled):
-        """Name without titles (form) -> name with titles (table). Exactly one must match."""
+        """Name without titles (form) -> name with titles (table). Exactly one must match.
+
+        The form may shorten a word to its first letters, e.g. "Budi S" for "Budi Santoso".
+        """
         def words(s):
-            return set(re.findall(r"[^\W_]+", s.lower()))
-        matches = [t for t in titled if words(plain) <= words(t)]
+            return re.findall(r"[^\W_]+", s.lower())
+        matches = [t for t in titled if all(any(w.startswith(p) for w in words(t)) for p in words(plain))]
         if len(matches) != 1:
             raise IpdError(f"Lecturer '{plain}' matches {len(matches)} of {titled}")
         return matches[0]

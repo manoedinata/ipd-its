@@ -10,7 +10,7 @@ from ipd_its.models import IpdError, Questionnaire
 from ipd_its.questions import COURSE_QUESTIONS, LECTURER_QUESTIONS
 from ipd_its.site import Siakad
 
-LECTURERS = {"111": ("Budi Santoso", "Dr. Budi Santoso, M.Kom."), "222": ("Ani Wijaya", "Ani Wijaya, S.T.")}
+LECTURERS = {"111": ("Budi Santoso", "Dr. Budi Santoso, M.Kom."), "222": ("Ani W", "Ani Wijaya, S.T.")}
 submitted, selected = {}, {"course": "", "nip": ""}
 
 
