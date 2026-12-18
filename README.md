@@ -24,7 +24,7 @@ Script memakai Chrome yang sudah ada, jadi `playwright install` tidak perlu.
 
 Login ke SIAKAD lewat Chrome seperti biasa sampai tabel di halaman kuesioner tampil. Script memakai sesi itu dan berjalan tanpa membuka jendela.
 
-Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ubah `PROFIL` di `ipd.py` (misalnya `"Profile 2"`). Nama foldernya ada di baris "Profile Path" pada `chrome://version`.
+Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ubah `PROFILE` di `ipd.py` (misalnya `"Profile 2"`). Nama foldernya ada di baris "Profile Path" pada `chrome://version`.
 
 ## Pemakaian
 
@@ -64,7 +64,7 @@ Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ub
    ./ipd.py isi semua --matkul "Web"      # hanya matkul yang namanya memuat "Web"
    ```
 
-   Script menampilkan ringkasan dan baru mengirim setelah kamu mengetik `ya`. File yang belum lengkap dilewati. Kuesioner dosen baru bisa dikirim setelah kuesioner mata kuliahnya terisi.
+   Script menampilkan ringkasan dan baru mengirim setelah kamu mengetik `yes`. File yang belum lengkap dilewati. Kuesioner dosen baru bisa dikirim setelah kuesioner mata kuliahnya terisi.
 
 ## Perhatian
 
@@ -77,22 +77,22 @@ Profil Chrome yang dipakai adalah `Default`. Kalau kamu login di profil lain, ub
 
 | Pesan | Solusi |
 | --- | --- |
-| `Sesi SIAKAD habis` | Buka halaman kuesioner di Chrome sampai tabelnya tampil, tunggu 30 detik, lalu ulangi. |
-| `Keyring terkunci` | Buka kunci keyring, lalu ulangi. |
-| `Pertanyaan di situs berbeda` | Isi kuesioner berubah. Sesuaikan `ipd_its/pertanyaan.py`, hapus `nilai.yaml` yang lama, lalu jalankan `sync` lagi. |
-| `situs masih menandai belum` | Cek statusnya di SIAKAD sebelum mencoba lagi. |
+| `The SIAKAD session has expired` | Buka halaman kuesioner di Chrome sampai tabelnya tampil, tunggu 30 detik, lalu ulangi. |
+| `The keyring is locked` | Buka kunci keyring, lalu ulangi. |
+| `The questions on the site differ` | Isi kuesioner berubah. Sesuaikan `ipd_its/questions.py`, hapus `nilai.yaml` yang lama, lalu jalankan `sync` lagi. |
+| `the site still shows it as unfilled` | Cek statusnya di SIAKAD sebelum mencoba lagi. |
 
 ## Struktur kode
 
 | File | Isi |
 | --- | --- |
-| `ipd.py` | Argumen baris perintah dan pengaturan `PROFIL` |
-| `ipd_its/aplikasi.py` | `Aplikasi`: perintah `list`, `sync`, dan `isi` |
-| `ipd_its/situs.py` | `Siakad`: membaca status dan mengirim form |
-| `ipd_its/berkas.py` | `FolderNilai`: membuat dan memvalidasi `nilai.yaml` |
-| `ipd_its/cookie.py` | `CookieChrome`: mengambil sesi dari Chrome |
-| `ipd_its/model.py` | `MataKuliah`, `Kuesioner`, dan galat `Gagal` |
-| `ipd_its/pertanyaan.py` | Teks pertanyaan kuesioner |
+| `ipd.py` | Argumen baris perintah dan pengaturan `PROFILE` |
+| `ipd_its/app.py` | `App`: perintah `list`, `sync`, dan `isi` |
+| `ipd_its/site.py` | `Siakad`: membaca status dan mengirim form |
+| `ipd_its/ratings.py` | `RatingStore`: membuat dan memvalidasi `nilai.yaml` |
+| `ipd_its/cookies.py` | `ChromeCookies`: mengambil sesi dari Chrome |
+| `ipd_its/models.py` | `Course`, `Questionnaire`, dan galat `IpdError` |
+| `ipd_its/questions.py` | Teks pertanyaan kuesioner |
 
 ## Tes
 

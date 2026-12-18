@@ -1,7 +1,7 @@
-"""Teks pertanyaan kuesioner di SIAKAD."""
+"""Questionnaire question texts, exactly as shown on SIAKAD."""
 
-# Dibandingkan dengan teks di situs sebelum mengirim, supaya nilai tidak salah pertanyaan.
-TANYA_MK = [
+# Compared with the live form before submitting, so ratings never land on the wrong question.
+COURSE_QUESTIONS = [
     "Apakah Rencana Pembelajaran (RP) dijelaskan di awal perkuliahan dan dapat diakses melalui laman resmi Prodi/Departemen? Did the Learning Plan (RP) explained at the beginning of the course?",
     "Apakah Dosen melakukan remidi untuk perbaikan hasil asesmen? - Did the lecturer make remedies to improve assessment results?",
     "Apakah bentuk-bentuk student centered learning (SCL) digunakan dalam pembelajaran? Are forms of student centered learning (SCL) used in lecturing?",
@@ -13,7 +13,7 @@ TANYA_MK = [
     "Apakah dilakukan remidi untuk perbaikan hasil asesmen? Is remedial work carried out to improve assessment results?",
     "Apakah pelaksanaan asesmen dan tugas sesuai dengan rencana assesmen dan evaluasi (RAE) dan rencana tugas (RT)? Is the implementation of assessments and tasks in accordance with the assessment and evaluation plan (RAE) and task plan (RT)?",
 ]
-TANYA_DOSEN = [
+LECTURER_QUESTIONS = [
     "Dosen melaksanakan pembelajaran sesuai dengan yang tertulis di rencana pembelajaran semester (RPS). The Lecturer implement the learning process according to what is written in the semester learning plan (RPS).",
     "Dosen membantu meningkatkan kemampuan mahasiswa untuk mencapai capaian pembelajaran-mata kuliah (CP-MK). The lecturer help to improve the ability of students to achieve the learning outcomes of the course (CLO).",
     "Dosen mampu berinteraksi secara aktif untuk mendapatkan hasil maksimal dalam pembelajaran, melalui media online dan/atau offline. The Lecturer able to interact actively to get maximum results in learning, through online and/or offline media.",

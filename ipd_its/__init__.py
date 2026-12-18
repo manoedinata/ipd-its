@@ -1,1 +1,1 @@
-"""Pengisi kuesioner IPM/IPD SIAKAD ITS."""
+"""Fills in the ITS SIAKAD course (IPM) and lecturer (IPD) questionnaires."""

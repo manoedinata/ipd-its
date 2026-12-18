@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Isi kuesioner IPM/IPD SIAKAD ITS dari file nilai.yaml.
+"""Fill in the ITS SIAKAD IPM/IPD questionnaires from nilai.yaml files.
 
-  ./ipd.py list                  status semua kuesioner (langsung dari situs)
-  ./ipd.py sync                  buat file nilai.yaml untuk yang belum terisi
-  ./ipd.py isi mk|dosen|semua    kirim nilai (minta konfirmasi dulu)
-       --matkul TEKS             batasi ke mata kuliah yang namanya memuat TEKS
+  ./ipd.py list                  show the live status of every questionnaire
+  ./ipd.py sync                  create nilai.yaml files for unfilled ones
+  ./ipd.py isi mk|dosen|semua    submit course / lecturer / all ratings (asks first)
+       --matkul TEXT             only courses whose name contains TEXT
 """
 import argparse
 import sys
@@ -12,42 +12,42 @@ from pathlib import Path
 
 from playwright.sync_api import Error, sync_playwright
 
-from ipd_its.aplikasi import Aplikasi
-from ipd_its.cookie import CookieChrome
-from ipd_its.model import Gagal
-from ipd_its.situs import Siakad
+from ipd_its.app import App
+from ipd_its.cookies import ChromeCookies
+from ipd_its.models import IpdError
+from ipd_its.site import Siakad
 
-PROFIL = "Default"  # nama folder profil Chrome yang login ke SIAKAD
-FOLDER_NILAI = Path(__file__).resolve().parent / "matkul"
+PROFILE = "Default"  # folder name of the Chrome profile logged in to SIAKAD
+RATINGS_DIR = Path(__file__).resolve().parent / "matkul"
 
 
-def argumen():
+def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("list", "sync", "isi"):
-        s = sub.add_parser(c)
-        if c == "isi":
+    sub = ap.add_subparsers(dest="command", required=True)
+    for name in ("list", "sync", "isi"):
+        s = sub.add_parser(name)
+        if name == "isi":
             s.add_argument("target", choices=["mk", "dosen", "semua"])
-        s.add_argument("--matkul", default="", metavar="TEKS")
+        s.add_argument("--matkul", default="", metavar="TEXT")
     return ap.parse_args()
 
 
 def main():
-    a = argumen()
+    args = parse_args()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
         try:
             ctx = browser.new_context()
-            ctx.add_cookies(CookieChrome(PROFIL).ambil(Siakad.HOST))
-            app = Aplikasi(Siakad(ctx.new_page()), FOLDER_NILAI, a.matkul)
-            if a.cmd == "isi":
-                app.isi(a.target)
-            elif a.cmd == "sync":
+            ctx.add_cookies(ChromeCookies(PROFILE).load(Siakad.HOST))
+            app = App(Siakad(ctx.new_page()), RATINGS_DIR, args.matkul)
+            if args.command == "isi":
+                app.submit(args.target)
+            elif args.command == "sync":
                 app.sync()
             else:
                 app.list()
-        except (Gagal, Error) as e:
-            sys.exit(f"GAGAL: {e}")
+        except (IpdError, Error) as e:
+            sys.exit(f"FAILED: {e}")
         finally:
             browser.close()
 
