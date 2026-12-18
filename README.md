@@ -75,6 +75,8 @@ Folder nilai tiap profil terpisah, yaitu `matkul/` untuk profil `Default` dan `p
 
    Script menampilkan ringkasan dan baru mengirim setelah kamu mengetik `yes`. File yang belum lengkap dilewati. Kuesioner dosen baru bisa dikirim setelah kuesioner mata kuliahnya terisi.
 
+Pertanyaan untuk S1 dan S2 berbeda. Script memilih set yang sesuai dari prodi akun. Jenjang lain belum dites.
+
 ## Perhatian
 
 - **Kuesioner yang sudah dikirim tidak bisa diubah.** Coba satu mata kuliah dulu dengan `--matkul`.
@@ -88,7 +90,8 @@ Folder nilai tiap profil terpisah, yaitu `matkul/` untuk profil `Default` dan `p
 | --- | --- |
 | `The SIAKAD session has expired` | Buka halaman kuesioner di Chrome sampai tabelnya tampil, tunggu 30 detik, lalu ulangi. |
 | `The keyring is locked` | Buka kunci keyring, lalu ulangi. |
-| `The questions on the site differ` | Isi kuesioner berubah. Sesuaikan `ipd_its/questions.py`, hapus `nilai.yaml` yang lama, lalu jalankan `sync` lagi. |
+| `its questions differ from the site's` | Hapus `nilai.yaml` itu, jalankan `sync`, lalu isi lagi. |
+| `The questions on the site differ` | Pertanyaan dosen berubah. Sesuaikan `ipd_its/questions.py`, hapus `nilai.yaml` dosen yang lama, lalu jalankan `sync` lagi. |
 | `the site still shows it as unfilled` | Cek statusnya di SIAKAD sebelum mencoba lagi. |
 
 ## Struktur kode
@@ -101,7 +104,7 @@ Folder nilai tiap profil terpisah, yaitu `matkul/` untuk profil `Default` dan `p
 | `ipd_its/ratings.py` | `RatingStore`: membuat dan memvalidasi `nilai.yaml` |
 | `ipd_its/cookies.py` | `ChromeCookies`: mengambil sesi dari Chrome |
 | `ipd_its/models.py` | `Course`, `Questionnaire`, dan galat `IpdError` |
-| `ipd_its/questions.py` | Teks pertanyaan kuesioner |
+| `ipd_its/questions.py` | Teks pertanyaan dosen |
 
 ## Tes
 

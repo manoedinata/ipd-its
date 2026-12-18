@@ -10,10 +10,12 @@ from playwright.sync_api import sync_playwright
 from ipd_its.app import App
 from ipd_its.cookies import ChromeCookies
 from ipd_its.models import IpdError, Questionnaire
-from ipd_its.questions import COURSE_QUESTIONS, LECTURER_QUESTIONS
+from ipd_its.questions import LECTURER_QUESTIONS_S1, LECTURER_QUESTIONS_S2
 from ipd_its.site import Siakad
 
 LECTURERS = {"111": ("Budi Santoso", "Dr. Budi Santoso, M.Kom."), "222": ("Ani W", "Ani Wijaya, S.T.")}
+COURSE_QUESTIONS = [f"Pertanyaan {i}?" for i in range(1, 11)]
+programme = "S-1 UJI"
 submitted, selected = {}, {"course": "", "nip": ""}
 
 
@@ -37,7 +39,9 @@ def fake_site(route, req):
         submitted[selected["nip"] if on_lecturer_page else "course"] = data
     if on_lecturer_page:
         nip = selected["nip"]
-        body = f"<h3>X1 - Uji / Coba [A]</h3><h3>{LECTURERS[nip][0]} [{nip}]</h3>" + form("DO", LECTURER_QUESTIONS)
+        body = f"<h3>X1 - Uji / Coba [A]</h3><h3>{LECTURERS[nip][0]} [{nip}]</h3>" + (
+            "Anda sudah mengisi kuesioner untuk dosen di matakuliah ini" if nip in submitted
+            else form("DO", LECTURER_QUESTIONS_S1))
         # like the real site: the lecturer page has no #sipform
         return route.fulfill(content_type="text/html", body=f'<form id="form2" name="form2" method="post">{body}</form>')
     if not selected["course"]:
@@ -47,10 +51,11 @@ def fake_site(route, req):
     else:
         body = ("<h3>XX1 - Uji / Coba [A]</h3>Anda sudah mengisi kuesioner untuk matakuliah ini<table class='FilterBox'>"
                 + "".join(f"<tr><td>{nip} - {names[0]}</td><td>" + (
-                    "[Kuesioner sudah dilakukan]" if nip in submitted else
+                    # like the real site: the course page may keep linking to a filled form (here 111)
+                    "[Kuesioner sudah dilakukan]" if nip in submitted and nip != "111" else
                     f"<a href='ipd_kuesionerdosen.php?nip={nip}'>Isi Kuesioner</a>") + "</td></tr>"
                     for nip, names in LECTURERS.items()) + "</table>")
-    route.fulfill(content_type="text/html", body=f"""<p>User ID: 5000, Tes Hak Akses: -</p><form id="sipform" name="sipform" method="post">
+    route.fulfill(content_type="text/html", body=f"""<p>User ID: 5000, Tes Hak Akses: -</p><select id="sJur"><option selected>1 - {programme}</select><form id="sipform" name="sipform" method="post">
         <select name="semesterTerm" id="semesterTerm"><option value="1" selected></select>
         <select name="thnAjaran" id="thnAjaran"><option selected>2026</select><input type="hidden" name="act" id="act">
         <select name="mk_kuesioner" id="mk_kuesioner"><option><option value="V1">XX1 - Uji / Coba [A] -- B</select></form>
@@ -73,6 +78,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     answer = "yes"
     app = App(Siakad(page), tmp, ask=lambda _: answer)
     assert app.account == "5000, Tes"
+    programme = "S-2 UJI"
+    assert Siakad(page).courses()[0].lecturer_questions == LECTURER_QUESTIONS_S2
+    programme = "S-1 UJI"
     course = app.courses[0]
     course_file, budi_file, ani_file = (app.store.path(Questionnaire(course, n)) for n in (None, *course.lecturers))
     app.sync()

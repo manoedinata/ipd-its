@@ -49,7 +49,7 @@ class RatingStore:
         if period != self.period:
             raise ValueError(f"file is for period {period}, but the site is on {self.period}")
         if [text for text, _ in items] != q.questions:
-            raise ValueError("question texts were changed")
+            raise ValueError("its questions differ from the site's; delete the file and run sync")
         invalid = [i for i, (_, r) in enumerate(items, 1) if type(r) is not int or r not in (1, 2, 3, 4)]
         if invalid:
             raise ValueError(f"rating is not 1-4 for question {', '.join(map(str, invalid))}")

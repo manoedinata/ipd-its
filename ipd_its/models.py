@@ -1,8 +1,6 @@
 """Data objects: courses and questionnaires."""
 from dataclasses import dataclass, field
 
-from .questions import COURSE_QUESTIONS, LECTURER_QUESTIONS
-
 
 class IpdError(Exception):
     """An error that stops the program, with a message for the user."""
@@ -14,6 +12,8 @@ class Course:
     name: str
     option: str = ""  # <option> value in the site's dropdown
     lecturers: list[str] = field(default_factory=list)
+    questions: list[str] = field(default_factory=list)  # from the live form, while unfilled
+    lecturer_questions: list[str] = field(default_factory=list)
     done: bool = False
     done_lecturers: set[str] = field(default_factory=set)
 
@@ -35,7 +35,7 @@ class Questionnaire:
 
     @property
     def questions(self):
-        return LECTURER_QUESTIONS if self.lecturer else COURSE_QUESTIONS
+        return self.course.lecturer_questions if self.lecturer else self.course.questions
 
     @property
     def prefix(self):
